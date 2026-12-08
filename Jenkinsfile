@@ -66,7 +66,7 @@ pipeline {
                 withSonarQubeEnv('SonarQube') {
                     sh """
                         ${tool 'SonarScanner'}/bin/sonar-scanner \
-                            -Dsonar.projectKey=Blogreact \
+                            -Dsonar.projectKey=BlogReact \
                             -Dsonar.projectName=BlogReact \
                             -Dsonar.sources=backend/src,frontend/src \
                             -Dsonar.sourceEncoding=UTF-8
