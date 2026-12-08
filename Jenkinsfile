@@ -63,7 +63,7 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube-Server') {
+                withSonarQubeEnv('SonarQube') {
                     sh """
                         ${tool 'SonarScanner'}/bin/sonar-scanner \
                             -Dsonar.projectKey=blogreact \
