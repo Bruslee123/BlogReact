@@ -61,6 +61,20 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube-Server') {
+                    sh """
+                        ${tool 'SonarScanner'}/bin/sonar-scanner \
+                            -Dsonar.projectKey=blogreact \
+                            -Dsonar.projectName=BlogReact \
+                            -Dsonar.sources=backend/src,frontend/src \
+                            -Dsonar.sourceEncoding=UTF-8
+                    """
+                }
+            }
+        }
+
         stage('Build Backend Docker Image') {
             steps {
                 sh '''
