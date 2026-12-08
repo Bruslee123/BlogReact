@@ -100,6 +100,62 @@ pipeline {
         }
     }
 
+    stage('Trivy Backend Image Scan') {
+    steps {
+        sh '''
+            trivy image \
+                --scanners vuln \
+                --severity HIGH,CRITICAL \
+                --exit-code 1 \
+                ${BACKEND_IMAGE}
+        '''
+    }
+}
+
+stage('Trivy Frontend Image Scan') {
+    steps {
+        sh '''
+            trivy image \
+                --scanners vuln \
+                --severity HIGH,CRITICAL \
+                --exit-code 1 \
+                ${FRONTEND_IMAGE}
+        '''
+    }
+}
+
+stage('Tag Images for Nexus') {
+    steps {
+        sh '''
+            docker tag ${BACKEND_IMAGE} \
+                host.docker.internal:8083/blogreact-backend:jenkins-${BUILD_NUMBER}
+
+            docker tag ${FRONTEND_IMAGE} \
+                host.docker.internal:8083/blogreact-frontend:jenkins-${BUILD_NUMBER}
+        '''
+    }
+}
+
+stage('Push Images to Nexus') {
+    steps {
+        withCredentials([usernamePassword(
+            credentialsId: 'nexus-docker-creds',
+            usernameVariable: 'NEXUS_USER',
+            passwordVariable: 'NEXUS_PASSWORD'
+        )]) {
+            sh '''
+                echo "$NEXUS_PASSWORD" | docker login host.docker.internal:8083 \
+                    --username "$NEXUS_USER" --password-stdin
+
+                docker push host.docker.internal:8083/blogreact-backend:jenkins-${BUILD_NUMBER}
+                docker push host.docker.internal:8083/blogreact-frontend:jenkins-${BUILD_NUMBER}
+
+                docker logout host.docker.internal:8083
+            '''
+        }
+    }
+}
+
     post {
         success {
             echo 'BlogReact CI Pipeline completed successfully!'
