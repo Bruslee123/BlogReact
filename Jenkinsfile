@@ -98,7 +98,6 @@ pipeline {
                 '''
             }
         }
-    }
 
     stage('Trivy Backend Image Scan') {
     steps {
