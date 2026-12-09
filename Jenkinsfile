@@ -63,17 +63,47 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh """
-                        ${tool 'SonarScanner'}/bin/sonar-scanner \
-                            -Dsonar.projectKey=BlogReact \
-                            -Dsonar.projectName=BlogReact \
-                            -Dsonar.sources=backend/src,frontend/src \
-                            -Dsonar.sourceEncoding=UTF-8
-                    """
+                script {
+                    try {
+                        echo 'Stopping Nexus temporarily to free memory...'
+                        sh 'docker stop blogreact-nexus'
+
+                        withSonarQubeEnv('SonarQube') {
+                            sh """
+                                ${tool 'SonarScanner'}/bin/sonar-scanner \
+                                    -Dsonar.projectKey=BlogReact \
+                                    -Dsonar.projectName=BlogReact \
+                                    -Dsonar.nodejs.executable=/usr/bin/node \
+                                    -Dsonar.sources=backend/src,frontend/src \
+                                    -Dsonar.sourceEncoding=UTF-8
+                            """
+                        }
+                    } finally {
+                        echo 'Restarting Nexus...'
+                        sh 'docker start blogreact-nexus'
+
+                        timeout(time: 5, unit: 'MINUTES') {
+                            waitUntil {
+                                def restStatus = sh(
+                                    script: 'curl -s -o /dev/null -w "%{http_code}" http://host.docker.internal:8082/service/rest/v1/status || true',
+                                    returnStdout: true
+                                ).trim()
+
+                                def registryStatus = sh(
+                                    script: 'curl -s -o /dev/null -w "%{http_code}" http://host.docker.internal:8083/v2/ || true',
+                                    returnStdout: true
+                                ).trim()
+
+                                echo "Nexus REST status: ${restStatus}"
+                                echo "Nexus Registry status: ${registryStatus}"
+                                return restStatus == '200' && (registryStatus == '401' || registryStatus == '200')
+                            }
+                        }
+                    }
                 }
             }
         }
+        
 
         stage('Build Backend Docker Image') {
             steps {
@@ -155,7 +185,20 @@ pipeline {
             }
         }
 
-    } // Closes stages
+        stage('AWS Authentication Test') {
+            steps {
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-credentials'
+                ]]) {
+                    sh '''
+                        aws sts get-caller-identity
+                    '''
+                }
+            }
+        }
+ 
+} //closes stages
 
     post {
         success {
