@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blogreact-frontend
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blogreact-frontend
+  template:
+    metadata:
+      labels:
+        app: blogreact-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: 224955724189.dkr.ecr.ap-south-1.amazonaws.com/blogreact-frontend:jenkins-17
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blogreact-frontend
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: blogreact-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

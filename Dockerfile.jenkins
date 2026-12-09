@@ -1,0 +1,50 @@
+
+FROM jenkins/jenkins:lts
+
+USER root
+
+# Install required packages and AWS CLI
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl unzip \
+    && curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o /tmp/awscliv2.zip \
+    && unzip /tmp/awscliv2.zip -d /tmp \
+    && /tmp/aws/install \
+    && rm -rf /tmp/aws /tmp/awscliv2.zip \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Docker CLI
+RUN curl -fsSL https://download.docker.com/linux/static/stable/aarch64/docker-27.5.1.tgz \
+    -o /tmp/docker.tgz \
+    && tar -xzf /tmp/docker.tgz -C /tmp \
+    && install -m 0755 /tmp/docker/docker /usr/local/bin/docker \
+    && rm -rf /tmp/docker /tmp/docker.tgz
+
+# Install Docker Buildx CLI plugin (ARM64)
+RUN mkdir -p /usr/local/lib/docker/cli-plugins \
+    && curl -fsSL \
+    https://github.com/docker/buildx/releases/download/v0.20.1/buildx-v0.20.1.linux-arm64 \
+    -o /usr/local/lib/docker/cli-plugins/docker-buildx \
+    && chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
+
+# Install kubectl (ARM64)
+RUN curl -fsSL -o /usr/local/bin/kubectl \
+    https://dl.k8s.io/release/v1.36.5/bin/linux/arm64/kubectl \
+    && chmod +x /usr/local/bin/kubectl
+
+# Install Node.js 24 and npm
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && node --version \
+    && npm --version \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Trivy
+RUN curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+    | sh -s -- -b /usr/local/bin v0.77.0 \
+    && trivy --version
+
+USER jenkins
+
+
