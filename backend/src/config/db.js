@@ -6,6 +6,7 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || 'bloguser',
   password: process.env.DB_PASSWORD || 'changeme',
   database: process.env.DB_NAME || 'blogdb',
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
