@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: 224955724189.dkr.ecr.ap-south-1.amazonaws.com/blogreact-frontend:jenkins-17
+          image: 224955724189.dkr.ecr.ap-south-1.amazonaws.com/blogreact-frontend:jenkins-22
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -46,7 +46,7 @@ metadata:
   name: blogreact-frontend
   namespace: default
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   selector:
     app: blogreact-frontend
   ports:

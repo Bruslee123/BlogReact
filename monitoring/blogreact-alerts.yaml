@@ -1,0 +1,48 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: blogreact-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: blogreact.application
+      rules:
+        - alert: BlogReactBackendDown
+          expr: kube_deployment_status_replicas_available{namespace="default",deployment="blogreact-backend"} < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: BlogReact backend is unavailable
+            description: Backend deployment has no available replicas for 2 minutes.
+
+        - alert: BlogReactFrontendDown
+          expr: kube_deployment_status_replicas_available{namespace="default",deployment="blogreact-frontend"} < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: BlogReact frontend is unavailable
+            description: Frontend deployment has no available replicas for 2 minutes.
+
+    - name: blogreact.node.resources
+      rules:
+        - alert: KubernetesNodeHighCPU
+          expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Kubernetes node CPU usage is high
+            description: Node CPU utilization has exceeded 85 percent for 5 minutes.
+
+        - alert: KubernetesNodeHighMemory
+          expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Kubernetes node memory usage is high
+            description: Node memory utilization has exceeded 90 percent for 5 minutes.

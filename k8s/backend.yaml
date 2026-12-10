@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: 224955724189.dkr.ecr.ap-south-1.amazonaws.com/blogreact-backend:jenkins-17
+          image: 224955724189.dkr.ecr.ap-south-1.amazonaws.com/blogreact-backend:jenkins-22
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
