@@ -193,7 +193,47 @@ Add project screenshots inside the `screenshots/` directory:
 - Grafana monitoring dashboard.
 - Prometheus custom alert rules.
 
-Do not include passwords, access tokens, or private credentials in screenshots.
+The following screenshots demonstrate the application, CI pipeline, security scanning, EKS deployment, and monitoring implementation.
+
+### Application
+
+![Three-tier application](screenshots/01-three-tier-application.png)
+
+![BlogReact application homepage](screenshots/09-application-homepage.png)
+
+### Jenkins CI/CD Pipeline
+
+![Jenkins Build 22](screenshots/02-jenkins-build-22.png)
+
+![Jenkins pipeline success](screenshots/03-jenkins-pipeline-success.png)
+
+### Code Quality – SonarQube
+
+![SonarQube Quality Gate](screenshots/04-sonarqube-quality-gate.png)
+
+### Container Security – Trivy
+
+![Trivy backend scan](screenshots/05-trivy-backend-scan.png)
+
+![Trivy frontend scan](screenshots/06-trivy-frontend-scan.png)
+
+### Nexus Repository
+
+![Nexus Docker images](screenshots/07-nexus-docker-images.png)
+
+### Amazon EKS Deployment
+
+![EKS worker nodes ready](screenshots/08-eks-nodes-ready.png)
+
+### Monitoring – Prometheus and Grafana
+
+![Grafana dashboard](screenshots/10-grafana-dashboard.png)
+
+![Prometheus alert rules](screenshots/11-prometheus-alert-rules.png)
+
+![Alertmanager](screenshots/12-alertmanager.png)
+
+Do not include passwords, access tokens, AWS credentials, or private configuration values in screenshots.
 
 ## 10. Future Improvements
 
